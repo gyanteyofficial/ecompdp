@@ -1,0 +1,151 @@
+<div class="page-container">
+  <!-- Header -->
+  <div class="inv-header">
+    <div>
+      <h1 class="section-title" style="margin-bottom:4px">User Management</h1>
+      <p class="text-muted">{{ userService.users().length }} users</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openAdd()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Add User
+      </button>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar mb-3">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input
+      type="text"
+      placeholder="Search users by name or email..."
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+  </div>
+
+  <!-- Table -->
+  <div class="card table-card">
+    @if (filteredUsers().length === 0) {
+      <div class="empty-state">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <h3>No users found</h3>
+        <p>Click "Add User" to create one</p>
+        <button class="btn btn-primary mt-3" (click)="openAdd()">Add User</button>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of filteredUsers(); track user.id) {
+              <tr>
+                <td><strong>{{ user.name }}</strong></td>
+                <td>{{ user.email }}</td>
+                <td><span class="badge" [class]="roleClass(user.role)">{{ user.role }}</span></td>
+                <td><span class="badge" [class]="statusClass(user.status)">{{ user.status }}</span></td>
+                <td class="text-sm text-muted">{{ user.createdAt | date:'mediumDate' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn btn-sm btn-secondary" (click)="openEdit(user)">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                      </svg>
+                      Edit
+                    </button>
+                    @if (deleteConfirm() === user.id) {
+                      <div class="confirm-delete">
+                        <span class="text-sm">Sure?</span>
+                        <button class="btn btn-sm btn-danger" (click)="doDelete(user.id)">Yes</button>
+                        <button class="btn btn-sm btn-secondary" (click)="cancelDelete()">No</button>
+                      </div>
+                    } @else {
+                      <button class="btn btn-sm btn-danger" (click)="confirmDelete(user.id)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="3,6 5,6 21,6"/>
+                          <path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/>
+                          <path d="M10,11v6"/><path d="M14,11v6"/>
+                          <path d="M9,6V4a1,1,0,0,1,1-1h4a1,1,0,0,1,1,1V6"/>
+                        </svg>
+                        Delete
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingUser() ? 'Edit User' : 'Add New User' }}</h2>
+        <button class="close-btn" (click)="closeModal()" aria-label="Close dialog">✕</button>
+      </div>
+
+      @if (formError()) {
+        <div class="form-error-banner">{{ formError() }}</div>
+      }
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Name *</label>
+          <input class="form-control" [(ngModel)]="formData.name" placeholder="e.g. Jordan Lee" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input class="form-control" type="email" [(ngModel)]="formData.email" placeholder="name@example.com" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Role *</label>
+            <select class="form-control" [(ngModel)]="formData.role">
+              @for (r of roles; track r) {
+                <option [value]="r">{{ r }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status *</label>
+            <select class="form-control" [(ngModel)]="formData.status">
+              @for (s of statuses; track s) {
+                <option [value]="s">{{ s }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveUser()">
+          {{ editingUser() ? 'Save Changes' : 'Add User' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

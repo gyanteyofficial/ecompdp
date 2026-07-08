@@ -29,5 +29,13 @@ export const routes: Routes = [
     path: 'seller/inventory',
     loadComponent: () => import('./components/inventory-management/inventory-management').then(m => m.InventoryManagement)
   },
+  {
+    path: 'users',
+    loadComponent: () => import('./components/user-management/user-management').then(m => m.UserManagement)
+  },
+  {
+    path: 'customers',
+    loadComponent: () => import('./components/customer-management/customer-management').then(m => m.CustomerManagement)
+  },
   { path: '**', redirectTo: '' }
 ];
