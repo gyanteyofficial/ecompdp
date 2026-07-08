@@ -7,6 +7,7 @@ import { User } from '../../models/user.model';
 interface UserForm {
   name: string;
   email: string;
+  password: string;
   role: User['role'];
   status: User['status'];
 }
@@ -38,7 +39,7 @@ export class UserManagement {
   });
 
   emptyForm(): UserForm {
-    return { name: '', email: '', role: 'customer', status: 'active' };
+    return { name: '', email: '', password: '', role: 'customer', status: 'active' };
   }
 
   openAdd(): void {
@@ -50,7 +51,7 @@ export class UserManagement {
 
   openEdit(user: User): void {
     this.editingUser.set(user);
-    this.formData = { name: user.name, email: user.email, role: user.role, status: user.status };
+    this.formData = { name: user.name, email: user.email, password: '', role: user.role, status: user.status };
     this.formError.set('');
     this.showModal.set(true);
   }
@@ -60,12 +61,13 @@ export class UserManagement {
   }
 
   saveUser(): void {
-    const { name, email, role, status } = this.formData;
+    const { name, email, password, role, status } = this.formData;
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const editing = this.editingUser();
 
-    if (!trimmedName || !trimmedEmail) {
+    if (!trimmedName || !trimmedEmail || (!editing && !password)) {
       this.formError.set('Please fill in all required fields.');
       return;
     }
@@ -73,17 +75,22 @@ export class UserManagement {
       this.formError.set('Please enter a valid email address.');
       return;
     }
+    if ((!editing || password) && password.length < 6) {
+      this.formError.set('Password must be at least 6 characters.');
+      return;
+    }
 
-    const editing = this.editingUser();
     if (this.userService.emailExists(trimmedEmail, editing?.id)) {
       this.formError.set('A user with this email already exists.');
       return;
     }
 
     if (editing) {
-      this.userService.updateUser(editing.id, { name: trimmedName, email: trimmedEmail, role, status });
+      const updates: Partial<Omit<User, 'id' | 'createdAt'>> = { name: trimmedName, email: trimmedEmail, role, status };
+      if (password) updates.password = password;
+      this.userService.updateUser(editing.id, updates);
     } else {
-      this.userService.addUser({ name: trimmedName, email: trimmedEmail, role, status });
+      this.userService.addUser({ name: trimmedName, email: trimmedEmail, password, role, status });
     }
     this.closeModal();
   }

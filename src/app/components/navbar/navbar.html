@@ -38,14 +38,26 @@
       </a>
     </div>
 
-    <a routerLink="/cart" class="cart-btn" aria-label="View shopping cart">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-        <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.99-1.77L22.54 8H6"/>
-      </svg>
-      @if (cart.count() > 0) {
-        <span class="cart-badge">{{ cart.count() }}</span>
+    <div class="nav-right">
+      <a routerLink="/cart" class="cart-btn" aria-label="View shopping cart">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.99-1.77L22.54 8H6"/>
+        </svg>
+        @if (cart.count() > 0) {
+          <span class="cart-badge">{{ cart.count() }}</span>
+        }
+      </a>
+
+      @if (auth.isLoggedIn()) {
+        <div class="account-menu">
+          <span class="account-name">{{ auth.currentUser()?.name }}</span>
+          <button class="btn btn-sm btn-secondary" (click)="logout()">Log Out</button>
+        </div>
+      } @else {
+        <a routerLink="/login" class="btn btn-sm btn-secondary">Log In</a>
+        <a routerLink="/signup" class="btn btn-sm btn-primary">Sign Up</a>
       }
-    </a>
+    </div>
   </div>
 </nav>

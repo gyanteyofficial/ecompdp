@@ -1,0 +1,28 @@
+<div class="auth-page">
+  <div class="card auth-card">
+    <h1 class="section-title" style="margin-bottom:4px">Welcome back</h1>
+    <p class="text-muted text-sm mb-3">Log in to your ShopEase account to check out.</p>
+
+    @if (serverError) {
+      <div class="form-error-banner">{{ serverError }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input formControlName="email" type="email" autocomplete="username" class="form-control" [class.error]="isInvalid('email')" placeholder="you@example.com" />
+        @if (isInvalid('email')) { <span class="error-msg">A valid email is required</span> }
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <input formControlName="password" type="password" autocomplete="current-password" class="form-control" [class.error]="isInvalid('password')" placeholder="Your password" />
+        @if (isInvalid('password')) { <span class="error-msg">Password is required</span> }
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg w-full">Log In</button>
+    </form>
+
+    <p class="auth-switch text-sm text-muted">
+      Don't have an account? <a routerLink="/signup" [queryParams]="signupQueryParams">Sign up</a>
+    </p>
+  </div>
+</div>

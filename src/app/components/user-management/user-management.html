@@ -120,6 +120,12 @@
           <label class="form-label">Email *</label>
           <input class="form-control" type="email" [(ngModel)]="formData.email" placeholder="name@example.com" />
         </div>
+        <div class="form-group">
+          <label class="form-label">
+            Password @if (editingUser()) { <span class="text-muted text-xs">(leave blank to keep current)</span> } @else { * }
+          </label>
+          <input class="form-control" type="password" [(ngModel)]="formData.password" placeholder="At least 6 characters" />
+        </div>
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label">Role *</label>

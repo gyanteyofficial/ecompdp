@@ -1,0 +1,38 @@
+<div class="auth-page">
+  <div class="card auth-card">
+    <h1 class="section-title" style="margin-bottom:4px">Create your account</h1>
+    <p class="text-muted text-sm mb-3">Sign up to start checking out on ShopEase.</p>
+
+    @if (serverError) {
+      <div class="form-error-banner">{{ serverError }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input formControlName="name" autocomplete="name" class="form-control" [class.error]="isInvalid('name')" placeholder="Jordan Lee" />
+        @if (isInvalid('name')) { <span class="error-msg">Name is required</span> }
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input formControlName="email" type="email" autocomplete="username" class="form-control" [class.error]="isInvalid('email')" placeholder="you@example.com" />
+        @if (isInvalid('email')) { <span class="error-msg">A valid email is required</span> }
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <input formControlName="password" type="password" autocomplete="new-password" class="form-control" [class.error]="isInvalid('password')" placeholder="At least 6 characters" />
+        @if (isInvalid('password')) { <span class="error-msg">Password must be at least 6 characters</span> }
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password *</label>
+        <input formControlName="confirmPassword" type="password" autocomplete="new-password" class="form-control" [class.error]="isInvalid('confirmPassword') || passwordsMismatch" placeholder="Repeat your password" />
+        @if (passwordsMismatch) { <span class="error-msg">Passwords do not match</span> }
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg w-full">Sign Up</button>
+    </form>
+
+    <p class="auth-switch text-sm text-muted">
+      Already have an account? <a routerLink="/login" [queryParams]="loginQueryParams">Log in</a>
+    </p>
+  </div>
+</div>
