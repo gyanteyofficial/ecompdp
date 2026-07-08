@@ -48,5 +48,9 @@ export const routes: Routes = [
     path: 'customers',
     loadComponent: () => import('./components/customer-management/customer-management').then(m => m.CustomerManagement)
   },
+  {
+    path: 'orders',
+    loadComponent: () => import('./components/order-management/order-management').then(m => m.OrderManagement)
+  },
   { path: '**', redirectTo: '' }
 ];

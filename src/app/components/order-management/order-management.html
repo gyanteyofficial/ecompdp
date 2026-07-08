@@ -1,0 +1,261 @@
+<div class="page-container">
+  <!-- Header -->
+  <div class="inv-header">
+    <div>
+      <h1 class="section-title" style="margin-bottom:4px">Order Management</h1>
+      <p class="text-muted">{{ orderService.orders().length }} orders</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openAdd()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Add Order
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Filter -->
+  <div class="filters-row mb-3">
+    <div class="search-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input
+        type="text"
+        placeholder="Search by order ID, customer name, or email..."
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </div>
+    <select class="form-control status-select" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)">
+      <option value="All">All Statuses</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ s | titlecase }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- Table -->
+  <div class="card table-card">
+    @if (filteredOrders().length === 0) {
+      <div class="empty-state">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M9 21V9"/>
+        </svg>
+        <h3>No orders found</h3>
+        <p>Click "Add Order" to create one</p>
+        <button class="btn btn-primary mt-3" (click)="openAdd()">Add Order</button>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of filteredOrders(); track order.id) {
+              <tr>
+                <td><strong>{{ order.id }}</strong></td>
+                <td>
+                  <div>{{ order.shipping.fullName }}</div>
+                  <div class="text-xs text-muted">{{ order.shipping.email }}</div>
+                </td>
+                <td class="text-sm">{{ order.items.length }} item{{ order.items.length === 1 ? '' : 's' }}</td>
+                <td><strong>${{ order.total.toFixed(2) }}</strong></td>
+                <td><span class="badge" [class]="statusClass(order.status)">{{ order.status | titlecase }}</span></td>
+                <td class="text-sm text-muted">{{ order.createdAt | date:'mediumDate' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn btn-sm btn-secondary" (click)="viewOrder(order)">View</button>
+                    <button class="btn btn-sm btn-secondary" (click)="openEdit(order)">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                      </svg>
+                      Edit
+                    </button>
+                    @if (deleteConfirm() === order.id) {
+                      <div class="confirm-delete">
+                        <span class="text-sm">Sure?</span>
+                        <button class="btn btn-sm btn-danger" (click)="doDelete(order.id)">Yes</button>
+                        <button class="btn btn-sm btn-secondary" (click)="cancelDelete()">No</button>
+                      </div>
+                    } @else {
+                      <button class="btn btn-sm btn-danger" (click)="confirmDelete(order.id)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="3,6 5,6 21,6"/>
+                          <path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/>
+                          <path d="M10,11v6"/><path d="M14,11v6"/>
+                          <path d="M9,6V4a1,1,0,0,1,1-1h4a1,1,0,0,1,1,1V6"/>
+                        </svg>
+                        Delete
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- View Modal -->
+@if (viewingOrder(); as order) {
+  <div class="modal-overlay" (click)="closeView()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Order {{ order.id }}</h2>
+        <button class="close-btn" (click)="closeView()" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="view-section">
+          <span class="badge" [class]="statusClass(order.status)">{{ order.status | titlecase }}</span>
+          <span class="text-sm text-muted">Placed {{ order.createdAt | date:'mediumDate' }}</span>
+        </div>
+
+        <div class="view-section">
+          <h3>Items</h3>
+          <div class="items-list">
+            @for (item of order.items; track item.product.id) {
+              <div class="order-item">
+                <img [src]="item.product.image" [alt]="item.product.name" />
+                <div class="item-info">
+                  <p class="item-name">{{ item.product.name }}</p>
+                  <p class="text-xs text-muted">Qty: {{ item.quantity }}</p>
+                </div>
+                <span class="item-total">${{ (item.product.price * item.quantity).toFixed(2) }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <hr class="divider" />
+        <div class="totals">
+          <div class="total-line"><span>Subtotal</span><span>${{ order.subtotal.toFixed(2) }}</span></div>
+          <div class="total-line"><span>Tax</span><span>${{ order.tax.toFixed(2) }}</span></div>
+          <div class="total-line grand"><span>Total</span><span>${{ order.total.toFixed(2) }}</span></div>
+        </div>
+
+        <hr class="divider" />
+        <div class="view-section">
+          <h3>Shipping To</h3>
+          <p>{{ order.shipping.fullName }} · {{ order.shipping.phone }}</p>
+          <p class="text-muted text-sm">{{ order.shipping.email }}</p>
+          <p>{{ order.shipping.address }}</p>
+          <p>{{ order.shipping.city }}, {{ order.shipping.state }} {{ order.shipping.zip }}</p>
+          <p>{{ order.shipping.country }}</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeView()">Close</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Add / Edit Modal -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingOrder() ? 'Edit Order' : 'Add New Order' }}</h2>
+        <button class="close-btn" (click)="closeModal()" aria-label="Close dialog">✕</button>
+      </div>
+
+      @if (formError()) {
+        <div class="form-error-banner">{{ formError() }}</div>
+      }
+
+      <div class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Customer Name *</label>
+            <input class="form-control" [(ngModel)]="formData.fullName" placeholder="e.g. Jordan Lee" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email *</label>
+            <input class="form-control" type="email" [(ngModel)]="formData.email" placeholder="name@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone *</label>
+          <input class="form-control" [(ngModel)]="formData.phone" placeholder="555-0100" />
+        </div>
+
+        <app-address-form
+          [(ngModel)]="formData.address"
+          name="address"
+          [showErrors]="submitted"
+          [requireState]="false"
+          [requireZip]="false"
+        ></app-address-form>
+
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-control" [(ngModel)]="formData.status">
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ s | titlecase }}</option>
+            }
+          </select>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="lines-header">
+          <h3>Items</h3>
+          <button type="button" class="btn btn-sm btn-secondary" (click)="addLine()">+ Add Item</button>
+        </div>
+
+        @for (line of formData.lines; track $index) {
+          <div class="line-row">
+            <select class="form-control" [(ngModel)]="line.productId" [ngModelOptions]="{standalone: true}">
+              <option [ngValue]="null" disabled>Select a product…</option>
+              @for (p of products(); track p.id) {
+                <option [ngValue]="p.id">{{ p.name }} (${{ p.price.toFixed(2) }})</option>
+              }
+            </select>
+            <input
+              class="form-control qty-input"
+              type="number"
+              min="1"
+              [(ngModel)]="line.quantity"
+              [ngModelOptions]="{standalone: true}"
+            />
+            <span class="line-total text-sm">${{ linePreviewTotal(line).toFixed(2) }}</span>
+            <button
+              type="button"
+              class="btn btn-sm btn-danger"
+              (click)="removeLine($index)"
+              [disabled]="formData.lines.length <= 1"
+              aria-label="Remove item"
+            >✕</button>
+          </div>
+        }
+
+        <div class="form-subtotal-preview">
+          <span>Subtotal</span>
+          <strong>${{ formSubtotalPreview().toFixed(2) }}</strong>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveOrder()">
+          {{ editingOrder() ? 'Save Changes' : 'Add Order' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -7,6 +7,8 @@ export interface ShippingInfo extends Address {
   phone: string;
 }
 
+export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered';
+
 export interface Order {
   id: string;
   items: CartItem[];
@@ -15,5 +17,5 @@ export interface Order {
   tax: number;
   total: number;
   createdAt: Date;
-  status: 'pending' | 'processing' | 'shipped' | 'delivered';
+  status: OrderStatus;
 }
