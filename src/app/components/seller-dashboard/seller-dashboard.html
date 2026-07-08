@@ -1,0 +1,138 @@
+<div class="page-container">
+  <div class="dash-header">
+    <div>
+      <h1 class="section-title" style="margin-bottom:4px">Seller Dashboard</h1>
+      <p class="text-muted">Welcome back, TechZone! Here's your store overview.</p>
+    </div>
+    <div class="dash-actions">
+      <a routerLink="/seller/inventory" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Manage Inventory
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card card">
+      <div class="stat-icon blue">📦</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ myProducts().length }}</div>
+        <div class="stat-label">Total Products</div>
+      </div>
+    </div>
+    <div class="stat-card card">
+      <div class="stat-icon green">💰</div>
+      <div class="stat-info">
+        <div class="stat-value">${{ totalRevenue().toFixed(0) }}</div>
+        <div class="stat-label">Total Revenue</div>
+      </div>
+    </div>
+    <div class="stat-card card">
+      <div class="stat-icon purple">🛒</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ totalOrders() }}</div>
+        <div class="stat-label">Orders Received</div>
+      </div>
+    </div>
+    <div class="stat-card card">
+      <div class="stat-icon orange">💎</div>
+      <div class="stat-info">
+        <div class="stat-value">${{ totalStockValue().toFixed(0) }}</div>
+        <div class="stat-label">Inventory Value</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <!-- Product Overview -->
+    <div class="card dash-panel">
+      <div class="panel-header">
+        <h2>My Products</h2>
+        <a routerLink="/seller/inventory" class="btn btn-sm btn-secondary">View All</a>
+      </div>
+      @if (myProducts().length === 0) {
+        <div class="empty-state">
+          <p>No products yet. Add your first product!</p>
+          <a routerLink="/seller/inventory" class="btn btn-primary mt-2">Add Product</a>
+        </div>
+      } @else {
+        <div class="product-list-mini">
+          @for (p of myProducts(); track p.id) {
+            <div class="product-row">
+              <img [src]="p.image" [alt]="p.name" />
+              <div class="product-info-mini">
+                <p class="p-name">{{ p.name }}</p>
+                <p class="p-price text-muted text-sm">${{ p.price.toFixed(2) }}</p>
+              </div>
+              <span class="badge" [class.badge-success]="p.stock >= 10" [class.badge-warning]="p.stock > 0 && p.stock < 10" [class.badge-danger]="p.stock === 0">
+                {{ p.stock > 0 ? p.stock + ' in stock' : 'Out of stock' }}
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="side-panels">
+      <!-- Low Stock Alert -->
+      <div class="card dash-panel">
+        <div class="panel-header">
+          <h2>⚠️ Low Stock Alert</h2>
+        </div>
+        @if (lowStockProducts().length === 0) {
+          <p class="text-muted text-sm">All products are well-stocked!</p>
+        } @else {
+          @for (p of lowStockProducts(); track p.id) {
+            <div class="alert-item">
+              <span class="alert-name">{{ p.name }}</span>
+              <span class="badge badge-warning">{{ p.stock }} left</span>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="card dash-panel">
+        <div class="panel-header">
+          <h2>🛒 Recent Orders</h2>
+        </div>
+        @if (recentOrders().length === 0) {
+          <p class="text-muted text-sm">No orders yet. Share your store to get started!</p>
+        } @else {
+          @for (order of recentOrders(); track order.id) {
+            <div class="order-row">
+              <div>
+                <p class="order-id-text">{{ order.id }}</p>
+                <p class="text-xs text-muted">{{ order.shipping.fullName }}</p>
+              </div>
+              <div class="text-right">
+                <p class="fw-bold">${{ order.total.toFixed(2) }}</p>
+                <span class="badge badge-primary">{{ order.status }}</span>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="card dash-panel">
+        <h2>📊 Performance</h2>
+        <div class="perf-item">
+          <span>Avg. Product Rating</span>
+          <span class="fw-bold">⭐ {{ avgRating().toFixed(1) }}</span>
+        </div>
+        <div class="perf-item">
+          <span>Total Reviews</span>
+          <span class="fw-bold">{{ totalReviews() }}</span>
+        </div>
+        <div class="perf-item">
+          <span>Categories</span>
+          <span class="fw-bold">{{ categoryCount() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

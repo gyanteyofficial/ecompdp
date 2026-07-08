@@ -1,0 +1,87 @@
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .checkout-layout { grid-template-columns: 1fr; }
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.step-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.form-card { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.form-row.three {
+  grid-template-columns: 2fr 1fr 1.5fr;
+}
+
+@media (max-width: 500px) {
+  .form-row, .form-row.three { grid-template-columns: 1fr; }
+}
+
+.form-control.error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(239,68,68,.1);
+}
+.error-msg { font-size: 0.75rem; color: var(--danger); margin-top: 2px; }
+
+.summary-panel { position: sticky; top: 84px; }
+.summary-card { padding: 20px; }
+.summary-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; }
+.mini-items { display: flex; flex-direction: column; gap: 12px; }
+.mini-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mini-item img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--gray-100);
+  flex-shrink: 0;
+}
+.mini-item-info { flex: 1; min-width: 0; }
+.mini-item-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gray-800);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-item-price { font-size: 0.9rem; font-weight: 700; color: var(--gray-800); white-space: nowrap; }
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--gray-600);
+  padding: 6px 0;
+}
+.total-row.grand { font-size: 1rem; font-weight: 700; color: var(--gray-900); }

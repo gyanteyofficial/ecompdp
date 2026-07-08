@@ -1,0 +1,144 @@
+<div class="page-container">
+  <div class="payment-layout">
+    <div class="payment-form-section">
+      <div class="step-header">
+        <div class="step-badge">2</div>
+        <div>
+          <h1 class="section-title" style="margin-bottom:2px">Payment</h1>
+          <p class="text-muted text-sm">Complete your purchase securely</p>
+        </div>
+      </div>
+
+      <!-- Payment Methods -->
+      <div class="method-tabs">
+        <button class="method-tab" [class.active]="selectedMethod() === 'card'" (click)="selectedMethod.set('card')">
+          💳 Credit Card
+        </button>
+        <button class="method-tab" [class.active]="selectedMethod() === 'paypal'" (click)="selectedMethod.set('paypal')">
+          🅿️ PayPal
+        </button>
+        <button class="method-tab" [class.active]="selectedMethod() === 'apple'" (click)="selectedMethod.set('apple')">
+          🍎 Apple Pay
+        </button>
+      </div>
+
+      @if (selectedMethod() === 'card') {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-card card">
+          <div class="card-preview">
+            <div class="card-chip">💳</div>
+            <div class="card-number-display">
+              {{ form.get('cardNumber')?.value || '•••• •••• •••• ••••' }}
+            </div>
+            <div class="card-bottom">
+              <div>
+                <div class="card-label">CARD HOLDER</div>
+                <div>{{ form.get('cardName')?.value || 'YOUR NAME' }}</div>
+              </div>
+              <div>
+                <div class="card-label">EXPIRES</div>
+                <div>{{ form.get('expiry')?.value || 'MM/YY' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Name on Card *</label>
+            <input formControlName="cardName" class="form-control" [class.error]="isInvalid('cardName')" placeholder="John Doe" />
+            @if (isInvalid('cardName')) { <span class="error-msg">Name is required</span> }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Card Number *</label>
+            <input
+              formControlName="cardNumber"
+              class="form-control"
+              [class.error]="isInvalid('cardNumber')"
+              placeholder="1234 5678 9012 3456"
+              maxlength="19"
+              (input)="formatCard($event)"
+            />
+            @if (isInvalid('cardNumber')) { <span class="error-msg">Valid 16-digit card number required</span> }
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Expiry Date *</label>
+              <input
+                formControlName="expiry"
+                class="form-control"
+                [class.error]="isInvalid('expiry')"
+                placeholder="MM/YY"
+                maxlength="5"
+                (input)="formatExpiry($event)"
+              />
+              @if (isInvalid('expiry')) { <span class="error-msg">Format: MM/YY</span> }
+            </div>
+            <div class="form-group">
+              <label class="form-label">CVV *</label>
+              <input
+                formControlName="cvv"
+                class="form-control"
+                [class.error]="isInvalid('cvv')"
+                placeholder="123"
+                maxlength="4"
+                type="password"
+              />
+              @if (isInvalid('cvv')) { <span class="error-msg">3 or 4 digit CVV</span> }
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-full pay-btn" [disabled]="processing()">
+            @if (processing()) {
+              <span class="spinner"></span> Processing...
+            } @else {
+              🔒 Pay ${{ cart.total().toFixed(2) }}
+            }
+          </button>
+        </form>
+      }
+
+      @if (selectedMethod() === 'paypal') {
+        <div class="card alt-payment">
+          <div class="alt-icon">🅿️</div>
+          <h3>Pay with PayPal</h3>
+          <p>You'll be redirected to PayPal to complete your purchase securely.</p>
+          <button class="btn btn-primary btn-lg" (click)="onSubmit()" [disabled]="processing()">
+            @if (processing()) { <span class="spinner"></span> Processing... }
+            @else { Continue with PayPal }
+          </button>
+        </div>
+      }
+
+      @if (selectedMethod() === 'apple') {
+        <div class="card alt-payment">
+          <div class="alt-icon">🍎</div>
+          <h3>Pay with Apple Pay</h3>
+          <p>Use Face ID or Touch ID to complete payment instantly.</p>
+          <button class="btn btn-primary btn-lg" (click)="onSubmit()" [disabled]="processing()">
+            @if (processing()) { <span class="spinner"></span> Processing... }
+            @else { Pay with Apple Pay }
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-panel">
+      <div class="card summary-card">
+        <h2 class="summary-title">Order Total</h2>
+        <div class="total-row"><span>Subtotal</span><span>${{ cart.subtotal().toFixed(2) }}</span></div>
+        <div class="total-row"><span>Shipping</span><span class="text-success">Free</span></div>
+        <div class="total-row"><span>Tax (8%)</span><span>${{ cart.tax().toFixed(2) }}</span></div>
+        <hr class="divider" />
+        <div class="total-row grand"><span>Total</span><span>${{ cart.total().toFixed(2) }}</span></div>
+        <div class="security-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+          256-bit SSL encrypted & secure
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

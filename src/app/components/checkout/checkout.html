@@ -1,0 +1,110 @@
+<div class="page-container">
+  <div class="checkout-layout">
+    <!-- Form -->
+    <div class="checkout-form-section">
+      <div class="step-header">
+        <div class="step-badge">1</div>
+        <div>
+          <h1 class="section-title" style="margin-bottom:2px">Shipping Information</h1>
+          <p class="text-muted text-sm">Where should we send your order?</p>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-card card">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input formControlName="fullName" class="form-control" [class.error]="isInvalid('fullName')" placeholder="John Doe" />
+            @if (isInvalid('fullName')) { <span class="error-msg">Full name is required</span> }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email *</label>
+            <input formControlName="email" type="email" class="form-control" [class.error]="isInvalid('email')" placeholder="john@example.com" />
+            @if (isInvalid('email')) { <span class="error-msg">Valid email is required</span> }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone *</label>
+          <input formControlName="phone" class="form-control" [class.error]="isInvalid('phone')" placeholder="+1 (555) 123-4567" />
+          @if (isInvalid('phone')) { <span class="error-msg">Valid phone number is required</span> }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Street Address *</label>
+          <input formControlName="address" class="form-control" [class.error]="isInvalid('address')" placeholder="123 Main Street, Apt 4B" />
+          @if (isInvalid('address')) { <span class="error-msg">Address is required</span> }
+        </div>
+
+        <div class="form-row three">
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            <input formControlName="city" class="form-control" [class.error]="isInvalid('city')" placeholder="New York" />
+            @if (isInvalid('city')) { <span class="error-msg">City is required</span> }
+          </div>
+          <div class="form-group">
+            <label class="form-label">State *</label>
+            <input formControlName="state" class="form-control" [class.error]="isInvalid('state')" placeholder="NY" />
+            @if (isInvalid('state')) { <span class="error-msg">State is required</span> }
+          </div>
+          <div class="form-group">
+            <label class="form-label">ZIP Code *</label>
+            <input formControlName="zip" class="form-control" [class.error]="isInvalid('zip')" placeholder="10001" />
+            @if (isInvalid('zip')) { <span class="error-msg">Valid ZIP required</span> }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Country *</label>
+          <select formControlName="country" class="form-control">
+            <option>United States</option>
+            <option>Canada</option>
+            <option>United Kingdom</option>
+            <option>Australia</option>
+            <option>Germany</option>
+            <option>France</option>
+            <option>India</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-full">
+          Continue to Payment →
+        </button>
+      </form>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="summary-panel">
+      <div class="card summary-card">
+        <h2 class="summary-title">Order Summary</h2>
+        <div class="mini-items">
+          @for (item of cart.items(); track item.product.id) {
+            <div class="mini-item">
+              <img [src]="item.product.image" [alt]="item.product.name" />
+              <div class="mini-item-info">
+                <p class="mini-item-name">{{ item.product.name }}</p>
+                <p class="mini-item-qty text-muted text-xs">Qty: {{ item.quantity }}</p>
+              </div>
+              <span class="mini-item-price">${{ (item.product.price * item.quantity).toFixed(2) }}</span>
+            </div>
+          }
+        </div>
+        <hr class="divider" />
+        <div class="total-row">
+          <span>Subtotal</span><span>${{ cart.subtotal().toFixed(2) }}</span>
+        </div>
+        <div class="total-row">
+          <span>Shipping</span><span class="text-success">Free</span>
+        </div>
+        <div class="total-row">
+          <span>Tax</span><span>${{ cart.tax().toFixed(2) }}</span>
+        </div>
+        <hr class="divider" />
+        <div class="total-row grand">
+          <span>Total</span><span>${{ cart.total().toFixed(2) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
