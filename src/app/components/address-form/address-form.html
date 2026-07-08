@@ -1,0 +1,83 @@
+<div class="address-form-group">
+  <div class="form-group">
+    <label class="form-label" [attr.for]="idFor('address')">Street Address *</label>
+    <input
+      [id]="idFor('address')"
+      class="form-control"
+      [class.error]="isInvalid('address')"
+      [attr.aria-describedby]="isInvalid('address') ? idFor('address') + '-error' : null"
+      [ngModel]="value.address"
+      (ngModelChange)="update('address', $event)"
+      (blur)="markTouched('address')"
+      [disabled]="disabled"
+      placeholder="123 Main Street, Apt 4B"
+    />
+    @if (isInvalid('address')) { <span class="error-msg" [id]="idFor('address') + '-error'">Address is required</span> }
+  </div>
+
+  <div class="form-row-2">
+    <div class="form-group">
+      <label class="form-label" [attr.for]="idFor('city')">City *</label>
+      <input
+        [id]="idFor('city')"
+        class="form-control"
+        [class.error]="isInvalid('city')"
+        [attr.aria-describedby]="isInvalid('city') ? idFor('city') + '-error' : null"
+        [ngModel]="value.city"
+        (ngModelChange)="update('city', $event)"
+        (blur)="markTouched('city')"
+        [disabled]="disabled"
+        placeholder="Austin"
+      />
+      @if (isInvalid('city')) { <span class="error-msg" [id]="idFor('city') + '-error'">City is required</span> }
+    </div>
+    <div class="form-group">
+      <label class="form-label" [attr.for]="idFor('state')">State{{ requireState ? ' *' : '' }}</label>
+      <input
+        [id]="idFor('state')"
+        class="form-control"
+        [class.error]="isInvalid('state')"
+        [attr.aria-describedby]="isInvalid('state') ? idFor('state') + '-error' : null"
+        [ngModel]="value.state"
+        (ngModelChange)="update('state', $event)"
+        (blur)="markTouched('state')"
+        [disabled]="disabled"
+        placeholder="TX"
+      />
+      @if (isInvalid('state')) { <span class="error-msg" [id]="idFor('state') + '-error'">State is required</span> }
+    </div>
+  </div>
+
+  <div class="form-row-2">
+    <div class="form-group">
+      <label class="form-label" [attr.for]="idFor('zip')">ZIP Code{{ requireZip ? ' *' : '' }}</label>
+      <input
+        [id]="idFor('zip')"
+        class="form-control"
+        [class.error]="isInvalid('zip')"
+        [attr.aria-describedby]="isInvalid('zip') ? idFor('zip') + '-error' : null"
+        [ngModel]="value.zip"
+        (ngModelChange)="update('zip', $event)"
+        (blur)="markTouched('zip')"
+        [disabled]="disabled"
+        placeholder="78701"
+      />
+      @if (isInvalid('zip')) { <span class="error-msg" [id]="idFor('zip') + '-error'">Valid ZIP is required</span> }
+    </div>
+    <div class="form-group">
+      <label class="form-label" [attr.for]="idFor('country')">Country</label>
+      <select
+        [id]="idFor('country')"
+        class="form-control"
+        [ngModel]="value.country"
+        (ngModelChange)="update('country', $event)"
+        (blur)="markTouched('country')"
+        [disabled]="disabled"
+      >
+        @for (c of countries; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</div>

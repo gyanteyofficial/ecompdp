@@ -1,12 +1,9 @@
-export interface Customer {
+import { Address } from './address.model';
+
+export interface Customer extends Address {
   id: number;
   name: string;
   email: string;
   phone: string;
-  address: string;
-  city: string;
-  state: string;
-  zip: string;
-  country: string;
   createdAt: Date;
 }

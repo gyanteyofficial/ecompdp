@@ -3,21 +3,19 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CustomerService } from '../../services/customer.service';
 import { Customer } from '../../models/customer.model';
+import { Address, emptyAddress } from '../../models/address.model';
+import { AddressForm } from '../address-form/address-form';
 
 interface CustomerForm {
   name: string;
   email: string;
   phone: string;
-  address: string;
-  city: string;
-  state: string;
-  zip: string;
-  country: string;
+  address: Address;
 }
 
 @Component({
   selector: 'app-customer-management',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AddressForm],
   templateUrl: './customer-management.html',
   styleUrl: './customer-management.css'
 })
@@ -31,6 +29,7 @@ export class CustomerManagement {
 
   formData: CustomerForm = this.emptyForm();
   formError = signal('');
+  submitted = false;
 
   filteredCustomers = computed(() => {
     const q = this.search().toLowerCase();
@@ -39,13 +38,14 @@ export class CustomerManagement {
   });
 
   emptyForm(): CustomerForm {
-    return { name: '', email: '', phone: '', address: '', city: '', state: '', zip: '', country: '' };
+    return { name: '', email: '', phone: '', address: emptyAddress() };
   }
 
   openAdd(): void {
     this.editingCustomer.set(null);
     this.formData = this.emptyForm();
     this.formError.set('');
+    this.submitted = false;
     this.showModal.set(true);
   }
 
@@ -55,13 +55,16 @@ export class CustomerManagement {
       name: customer.name,
       email: customer.email,
       phone: customer.phone,
-      address: customer.address,
-      city: customer.city,
-      state: customer.state,
-      zip: customer.zip,
-      country: customer.country
+      address: {
+        address: customer.address,
+        city: customer.city,
+        state: customer.state,
+        zip: customer.zip,
+        country: customer.country
+      }
     };
     this.formError.set('');
+    this.submitted = false;
     this.showModal.set(true);
   }
 
@@ -70,12 +73,13 @@ export class CustomerManagement {
   }
 
   saveCustomer(): void {
-    const { name, email, phone, address, city, state, zip, country } = this.formData;
+    this.submitted = true;
+    const { name, email, phone, address } = this.formData;
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!trimmedName || !trimmedEmail || !phone.trim() || !address.trim() || !city.trim()) {
+    if (!trimmedName || !trimmedEmail || !phone.trim() || !address.address.trim() || !address.city.trim()) {
       this.formError.set('Please fill in all required fields.');
       return;
     }
@@ -92,8 +96,8 @@ export class CustomerManagement {
 
     const payload = {
       name: trimmedName, email: trimmedEmail, phone: phone.trim(),
-      address: address.trim(), city: city.trim(), state: state.trim(),
-      zip: zip.trim(), country: country.trim()
+      address: address.address.trim(), city: address.city.trim(), state: address.state.trim(),
+      zip: address.zip.trim(), country: address.country.trim()
     };
 
     if (editing) {

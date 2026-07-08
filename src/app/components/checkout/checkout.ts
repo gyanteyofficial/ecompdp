@@ -3,10 +3,12 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CartService } from '../../services/cart.service';
 import { OrderService } from '../../services/order.service';
+import { AddressForm } from '../address-form/address-form';
+import { emptyAddress } from '../../models/address.model';
 
 @Component({
   selector: 'app-checkout',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AddressForm],
   templateUrl: './checkout.html',
   styleUrl: './checkout.css'
 })
@@ -15,6 +17,8 @@ export class Checkout implements OnInit {
   order = inject(OrderService);
   router = inject(Router);
   fb = inject(FormBuilder);
+
+  readonly zipPattern = /^\d{5}(-\d{4})?$/;
 
   ngOnInit(): void {
     if (this.cart.items().length === 0) {
@@ -26,11 +30,7 @@ export class Checkout implements OnInit {
     fullName: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     phone: ['', [Validators.required, Validators.pattern(/^[\d\s\-\+\(\)]{7,15}$/)]],
-    address: ['', Validators.required],
-    city: ['', Validators.required],
-    state: ['', Validators.required],
-    zip: ['', [Validators.required, Validators.pattern(/^\d{5}(-\d{4})?$/)]],
-    country: ['United States', Validators.required],
+    address: [emptyAddress(), Validators.required],
   });
 
   submitted = false;
@@ -43,7 +43,8 @@ export class Checkout implements OnInit {
   onSubmit(): void {
     this.submitted = true;
     if (this.form.invalid) return;
-    this.order.setShipping(this.form.value as any);
+    const { fullName, email, phone, address } = this.form.getRawValue();
+    this.order.setShipping({ fullName, email, phone, ...address });
     this.router.navigate(['/payment']);
   }
 }

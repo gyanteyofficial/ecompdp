@@ -126,30 +126,13 @@
           <label class="form-label">Phone *</label>
           <input class="form-control" [(ngModel)]="formData.phone" placeholder="555-0100" />
         </div>
-        <div class="form-group">
-          <label class="form-label">Address *</label>
-          <input class="form-control" [(ngModel)]="formData.address" placeholder="221 Maple St" />
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label">City *</label>
-            <input class="form-control" [(ngModel)]="formData.city" placeholder="Austin" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">State</label>
-            <input class="form-control" [(ngModel)]="formData.state" placeholder="TX" />
-          </div>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label">ZIP</label>
-            <input class="form-control" [(ngModel)]="formData.zip" placeholder="78701" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Country</label>
-            <input class="form-control" [(ngModel)]="formData.country" placeholder="USA" />
-          </div>
-        </div>
+        <app-address-form
+          [(ngModel)]="formData.address"
+          name="address"
+          [showErrors]="submitted"
+          [requireState]="false"
+          [requireZip]="false"
+        ></app-address-form>
       </div>
 
       <div class="modal-footer">

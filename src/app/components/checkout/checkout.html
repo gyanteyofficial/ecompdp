@@ -30,43 +30,11 @@
           @if (isInvalid('phone')) { <span class="error-msg">Valid phone number is required</span> }
         </div>
 
-        <div class="form-group">
-          <label class="form-label">Street Address *</label>
-          <input formControlName="address" class="form-control" [class.error]="isInvalid('address')" placeholder="123 Main Street, Apt 4B" />
-          @if (isInvalid('address')) { <span class="error-msg">Address is required</span> }
-        </div>
-
-        <div class="form-row three">
-          <div class="form-group">
-            <label class="form-label">City *</label>
-            <input formControlName="city" class="form-control" [class.error]="isInvalid('city')" placeholder="New York" />
-            @if (isInvalid('city')) { <span class="error-msg">City is required</span> }
-          </div>
-          <div class="form-group">
-            <label class="form-label">State *</label>
-            <input formControlName="state" class="form-control" [class.error]="isInvalid('state')" placeholder="NY" />
-            @if (isInvalid('state')) { <span class="error-msg">State is required</span> }
-          </div>
-          <div class="form-group">
-            <label class="form-label">ZIP Code *</label>
-            <input formControlName="zip" class="form-control" [class.error]="isInvalid('zip')" placeholder="10001" />
-            @if (isInvalid('zip')) { <span class="error-msg">Valid ZIP required</span> }
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Country *</label>
-          <select formControlName="country" class="form-control">
-            <option>United States</option>
-            <option>Canada</option>
-            <option>United Kingdom</option>
-            <option>Australia</option>
-            <option>Germany</option>
-            <option>France</option>
-            <option>India</option>
-            <option>Other</option>
-          </select>
-        </div>
+        <app-address-form
+          formControlName="address"
+          [showErrors]="submitted"
+          [zipPattern]="zipPattern"
+        ></app-address-form>
 
         <button type="submit" class="btn btn-primary btn-lg w-full">
           Continue to Payment →

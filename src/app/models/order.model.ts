@@ -1,14 +1,10 @@
 import { CartItem } from './cart.model';
+import { Address } from './address.model';
 
-export interface ShippingInfo {
+export interface ShippingInfo extends Address {
   fullName: string;
   email: string;
   phone: string;
-  address: string;
-  city: string;
-  state: string;
-  zip: string;
-  country: string;
 }
 
 export interface Order {
