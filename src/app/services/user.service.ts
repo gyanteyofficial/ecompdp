@@ -3,10 +3,13 @@ import { User } from '../models/user.model';
 
 const SAMPLE_USERS: User[] = [
   { id: 1, name: 'Avery Chen', email: 'avery.chen@shopease.com', password: 'password123', role: 'admin', status: 'active', createdAt: new Date('2025-01-12') },
-  { id: 2, name: 'TechZone Store', email: 'contact@techzone.com', password: 'password123', role: 'seller', status: 'active', createdAt: new Date('2025-02-03') },
-  { id: 3, name: 'StyleHub Store', email: 'hello@stylehub.com', password: 'password123', role: 'seller', status: 'active', createdAt: new Date('2025-02-18') },
+  { id: 2, name: 'TechZone Store', email: 'contact@techzone.com', password: 'password123', role: 'seller', status: 'active', createdAt: new Date('2025-02-03'), sellerId: 1 },
+  { id: 3, name: 'StyleHub Store', email: 'hello@stylehub.com', password: 'password123', role: 'seller', status: 'active', createdAt: new Date('2025-02-18'), sellerId: 2 },
   { id: 4, name: 'Jordan Lee', email: 'jordan.lee@example.com', password: 'password123', role: 'customer', status: 'active', createdAt: new Date('2025-03-05') },
   { id: 5, name: 'Priya Patel', email: 'priya.patel@example.com', password: 'password123', role: 'customer', status: 'inactive', createdAt: new Date('2025-04-21') },
+  { id: 6, name: 'BookNest Store', email: 'hello@booknest.com', password: 'password123', role: 'seller', status: 'active', createdAt: new Date('2025-02-24'), sellerId: 3 },
+  { id: 7, name: 'GreenThumb Store', email: 'contact@greenthumb.com', password: 'password123', role: 'seller', status: 'active', createdAt: new Date('2025-03-01'), sellerId: 4 },
+  { id: 8, name: 'FitLife Store', email: 'hello@fitlife.com', password: 'password123', role: 'seller', status: 'active', createdAt: new Date('2025-03-08'), sellerId: 5 },
 ];
 
 @Injectable({ providedIn: 'root' })

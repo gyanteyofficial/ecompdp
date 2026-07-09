@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './services/auth.guard';
+import { roleGuard } from './services/role.guard';
 
 export const routes: Routes = [
   {
@@ -34,10 +35,12 @@ export const routes: Routes = [
   },
   {
     path: 'seller',
+    canActivate: [roleGuard(['seller', 'admin'])],
     loadComponent: () => import('./components/seller-dashboard/seller-dashboard').then(m => m.SellerDashboard)
   },
   {
     path: 'seller/inventory',
+    canActivate: [roleGuard(['seller', 'admin'])],
     loadComponent: () => import('./components/inventory-management/inventory-management').then(m => m.InventoryManagement)
   },
   {

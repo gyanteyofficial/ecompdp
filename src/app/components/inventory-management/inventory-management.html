@@ -1,9 +1,19 @@
 <div class="page-container">
+  @if (unassignedSeller()) {
+    <div class="card empty-state">
+      <h3>No storefront linked yet</h3>
+      <p>Your seller account isn't linked to a storefront. Ask an admin to assign one in User Management before you can manage inventory.</p>
+    </div>
+  } @else {
   <!-- Header -->
   <div class="inv-header">
     <div>
       <h1 class="section-title" style="margin-bottom:4px">Inventory Management</h1>
-      <p class="text-muted">TechZone · {{ productService.getSellerProducts(sellerId).length }} products</p>
+      @if (isAdmin()) {
+        <p class="text-muted">All Sellers · {{ myProducts().length }} products</p>
+      } @else {
+        <p class="text-muted">{{ mySellerName() }} · {{ myProducts().length }} products</p>
+      }
     </div>
     <div class="header-actions">
       <a routerLink="/seller" class="btn btn-secondary">← Dashboard</a>
@@ -16,17 +26,27 @@
     </div>
   </div>
 
-  <!-- Search -->
-  <div class="search-bar mb-3">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-    </svg>
-    <input
-      type="text"
-      placeholder="Search products..."
-      [value]="search()"
-      (input)="search.set($any($event.target).value)"
-    />
+  <!-- Search & Filter -->
+  <div class="filters-row mb-3">
+    <div class="search-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input
+        type="text"
+        [placeholder]="isAdmin() ? 'Search by product, category, or seller...' : 'Search products...'"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </div>
+    @if (isAdmin()) {
+      <select class="form-control seller-select" [value]="sellerFilter()" (change)="sellerFilter.set($any($event.target).value === 'All' ? 'All' : +$any($event.target).value)">
+        <option value="All">All Sellers</option>
+        @for (s of sellers(); track s.id) {
+          <option [value]="s.id">{{ s.name }}</option>
+        }
+      </select>
+    }
   </div>
 
   <!-- Table -->
@@ -46,6 +66,9 @@
           <thead>
             <tr>
               <th>Product</th>
+              @if (isAdmin()) {
+                <th>Seller</th>
+              }
               <th>Category</th>
               <th>Price</th>
               <th>Stock</th>
@@ -65,6 +88,9 @@
                     </div>
                   </div>
                 </td>
+                @if (isAdmin()) {
+                  <td><span class="text-sm">{{ product.sellerName }}</span></td>
+                }
                 <td><span class="badge badge-primary">{{ product.category }}</span></td>
                 <td><strong>${{ product.price.toFixed(2) }}</strong></td>
                 <td>
@@ -114,6 +140,7 @@
       </div>
     }
   </div>
+  }
 </div>
 
 <!-- Add / Edit Modal -->
@@ -156,6 +183,16 @@
             }
           </select>
         </div>
+        @if (isAdmin()) {
+          <div class="form-group">
+            <label class="form-label">Seller *</label>
+            <select class="form-control" [(ngModel)]="formData.sellerId">
+              @for (s of sellers(); track s.id) {
+                <option [ngValue]="s.id">{{ s.name }}</option>
+              }
+            </select>
+          </div>
+        }
         <div class="form-group">
           <label class="form-label">Image URL <span class="text-muted text-xs">(optional — auto-generated if empty)</span></label>
           <input class="form-control" [(ngModel)]="formData.image" placeholder="https://example.com/image.jpg" />

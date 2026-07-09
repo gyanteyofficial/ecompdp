@@ -2,7 +2,13 @@
   <div class="dash-header">
     <div>
       <h1 class="section-title" style="margin-bottom:4px">Seller Dashboard</h1>
-      <p class="text-muted">Welcome back, TechZone! Here's your store overview.</p>
+      <p class="text-muted">
+        @if (isAdmin()) {
+          Welcome back! Here's the overview across all stores.
+        } @else {
+          Welcome back, {{ storeName() }}! Here's your store overview.
+        }
+      </p>
     </div>
     <div class="dash-actions">
       <a routerLink="/seller/inventory" class="btn btn-primary">

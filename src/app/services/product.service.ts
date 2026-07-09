@@ -127,4 +127,13 @@ export class ProductService {
   getSellerProducts(sellerId: number): Product[] {
     return this._products().filter(p => p.sellerId === sellerId);
   }
+
+  /** Distinct seller id/name pairs derived from current product listings, for admin filters/pickers. */
+  getSellers(): { id: number; name: string }[] {
+    const map = new Map<number, string>();
+    for (const p of this._products()) {
+      if (!map.has(p.sellerId)) map.set(p.sellerId, p.sellerName);
+    }
+    return Array.from(map, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }
 }

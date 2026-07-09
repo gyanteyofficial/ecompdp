@@ -48,6 +48,7 @@
               <th>Name</th>
               <th>Email</th>
               <th>Role</th>
+              <th>Storefront</th>
               <th>Status</th>
               <th>Joined</th>
               <th>Actions</th>
@@ -59,6 +60,7 @@
                 <td><strong>{{ user.name }}</strong></td>
                 <td>{{ user.email }}</td>
                 <td><span class="badge" [class]="roleClass(user.role)">{{ user.role }}</span></td>
+                <td class="text-sm">{{ user.role === 'seller' ? sellerName(user.sellerId) : '—' }}</td>
                 <td><span class="badge" [class]="statusClass(user.status)">{{ user.status }}</span></td>
                 <td class="text-sm text-muted">{{ user.createdAt | date:'mediumDate' }}</td>
                 <td>
@@ -144,6 +146,17 @@
             </select>
           </div>
         </div>
+        @if (formData.role === 'seller') {
+          <div class="form-group">
+            <label class="form-label">Storefront *</label>
+            <select class="form-control" [(ngModel)]="formData.sellerId">
+              <option [ngValue]="null" disabled>Select a storefront…</option>
+              @for (s of sellers(); track s.id) {
+                <option [ngValue]="s.id">{{ s.name }}</option>
+              }
+            </select>
+          </div>
+        }
       </div>
 
       <div class="modal-footer">

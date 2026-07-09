@@ -7,4 +7,6 @@ export interface User {
   role: 'admin' | 'seller' | 'customer';
   status: 'active' | 'inactive';
   createdAt: Date;
+  /** Links a 'seller' role user to their storefront in ProductService (Product.sellerId). Unused for admin/customer. */
+  sellerId?: number;
 }

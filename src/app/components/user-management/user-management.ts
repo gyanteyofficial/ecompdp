@@ -2,6 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../services/user.service';
+import { ProductService } from '../../services/product.service';
 import { User } from '../../models/user.model';
 
 interface UserForm {
@@ -10,6 +11,7 @@ interface UserForm {
   password: string;
   role: User['role'];
   status: User['status'];
+  sellerId: number | null;
 }
 
 @Component({
@@ -20,6 +22,7 @@ interface UserForm {
 })
 export class UserManagement {
   userService = inject(UserService);
+  productService = inject(ProductService);
 
   showModal = signal(false);
   editingUser = signal<User | null>(null);
@@ -32,14 +35,21 @@ export class UserManagement {
   roles: User['role'][] = ['admin', 'seller', 'customer'];
   statuses: User['status'][] = ['active', 'inactive'];
 
+  sellers = computed(() => this.productService.getSellers());
+
   filteredUsers = computed(() => {
     const q = this.search().toLowerCase();
     return this.userService.users()
       .filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
   });
 
+  sellerName(sellerId?: number): string {
+    if (sellerId == null) return '—';
+    return this.sellers().find(s => s.id === sellerId)?.name ?? `#${sellerId}`;
+  }
+
   emptyForm(): UserForm {
-    return { name: '', email: '', password: '', role: 'customer', status: 'active' };
+    return { name: '', email: '', password: '', role: 'customer', status: 'active', sellerId: null };
   }
 
   openAdd(): void {
@@ -51,7 +61,7 @@ export class UserManagement {
 
   openEdit(user: User): void {
     this.editingUser.set(user);
-    this.formData = { name: user.name, email: user.email, password: '', role: user.role, status: user.status };
+    this.formData = { name: user.name, email: user.email, password: '', role: user.role, status: user.status, sellerId: user.sellerId ?? null };
     this.formError.set('');
     this.showModal.set(true);
   }
@@ -61,7 +71,7 @@ export class UserManagement {
   }
 
   saveUser(): void {
-    const { name, email, password, role, status } = this.formData;
+    const { name, email, password, role, status, sellerId } = this.formData;
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -79,18 +89,24 @@ export class UserManagement {
       this.formError.set('Password must be at least 6 characters.');
       return;
     }
+    if (role === 'seller' && sellerId == null) {
+      this.formError.set('Please assign a storefront for this seller.');
+      return;
+    }
 
     if (this.userService.emailExists(trimmedEmail, editing?.id)) {
       this.formError.set('A user with this email already exists.');
       return;
     }
 
+    const resolvedSellerId = role === 'seller' ? sellerId! : undefined;
+
     if (editing) {
-      const updates: Partial<Omit<User, 'id' | 'createdAt'>> = { name: trimmedName, email: trimmedEmail, role, status };
+      const updates: Partial<Omit<User, 'id' | 'createdAt'>> = { name: trimmedName, email: trimmedEmail, role, status, sellerId: resolvedSellerId };
       if (password) updates.password = password;
       this.userService.updateUser(editing.id, updates);
     } else {
-      this.userService.addUser({ name: trimmedName, email: trimmedEmail, password, role, status });
+      this.userService.addUser({ name: trimmedName, email: trimmedEmail, password, role, status, sellerId: resolvedSellerId });
     }
     this.closeModal();
   }

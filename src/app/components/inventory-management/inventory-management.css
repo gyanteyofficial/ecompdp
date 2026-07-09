@@ -8,6 +8,12 @@
 }
 .header-actions { display: flex; gap: 10px; }
 
+.filters-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .search-bar {
   display: flex;
   align-items: center;
@@ -17,7 +23,9 @@
   border-radius: 10px;
   padding: 10px 16px;
   max-width: 360px;
+  flex: 1;
 }
+.seller-select { max-width: 220px; }
 .search-bar svg { color: var(--gray-400); flex-shrink: 0; }
 .search-bar input {
   border: none; outline: none; flex: 1;

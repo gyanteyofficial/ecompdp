@@ -2,6 +2,7 @@ import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { OrderService } from '../../services/order.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-seller-dashboard',
@@ -12,22 +13,29 @@ import { OrderService } from '../../services/order.service';
 export class SellerDashboard {
   productService = inject(ProductService);
   orderService = inject(OrderService);
+  private auth = inject(AuthService);
 
-  // Seller ID 1 for demo (TechZone)
-  readonly sellerId = 1;
+  /** Admins see an aggregate across every seller; a seller only sees their own storefront id. */
+  isAdmin = computed(() => this.auth.currentUser()?.role === 'admin');
+  sellerId = computed(() => this.auth.currentUser()?.sellerId ?? null);
+  storeName = computed(() =>
+    this.isAdmin() ? 'All Stores' : (this.productService.getSellers().find(s => s.id === this.sellerId())?.name ?? 'your store')
+  );
 
-  myProducts = computed(() => this.productService.getSellerProducts(this.sellerId));
+  myProducts = computed(() =>
+    this.isAdmin() ? this.productService.products() : this.productService.getSellerProducts(this.sellerId() ?? -1)
+  );
 
   totalRevenue = computed(() =>
     this.orderService.orders().reduce((sum, order) => {
-      const mine = order.items.filter(i => i.product.sellerId === this.sellerId);
+      const mine = this.isAdmin() ? order.items : order.items.filter(i => i.product.sellerId === this.sellerId());
       return sum + mine.reduce((s, i) => s + i.product.price * i.quantity, 0);
     }, 0)
   );
 
   totalOrders = computed(() =>
     this.orderService.orders().filter(o =>
-      o.items.some(i => i.product.sellerId === this.sellerId)
+      this.isAdmin() || o.items.some(i => i.product.sellerId === this.sellerId())
     ).length
   );
 
@@ -37,7 +45,7 @@ export class SellerDashboard {
 
   recentOrders = computed(() =>
     this.orderService.orders()
-      .filter(o => o.items.some(i => i.product.sellerId === this.sellerId))
+      .filter(o => this.isAdmin() || o.items.some(i => i.product.sellerId === this.sellerId()))
       .slice(0, 5)
   );
 
