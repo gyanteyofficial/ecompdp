@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { OrderService } from '../../services/order.service';
 import { ProductService } from '../../services/product.service';
+import { AuthService } from '../../services/auth.service';
 import { Order, OrderStatus } from '../../models/order.model';
 import { Address, emptyAddress } from '../../models/address.model';
 import { CartItem } from '../../models/cart.model';
@@ -31,6 +32,10 @@ interface OrderForm {
 export class OrderManagement implements OnInit {
   orderService = inject(OrderService);
   productService = inject(ProductService);
+  auth = inject(AuthService);
+
+  /** True when the logged-in user is an admin — they see and manage all orders. */
+  isAdmin = computed(() => this.auth.currentUser()?.role === 'admin');
 
   statuses: OrderStatus[] = ['pending', 'processing', 'shipped', 'delivered'];
   products = this.productService.products;
@@ -51,10 +56,18 @@ export class OrderManagement implements OnInit {
     this.orderService.ensureSeeded(this.productService.products());
   }
 
+  /** Source list — admins see everything, customers see only their own orders. */
+  private sourceOrders = computed(() => {
+    const user = this.auth.currentUser();
+    if (!user) return [];
+    if (user.role === 'admin') return this.orderService.orders();
+    return this.orderService.getMyOrders(user.id);
+  });
+
   filteredOrders = computed(() => {
     const q = this.search().toLowerCase();
     const status = this.statusFilter();
-    return this.orderService.orders().filter(o => {
+    return this.sourceOrders().filter(o => {
       const matchesStatus = status === 'All' || o.status === status;
       const matchesQuery = !q ||
         o.id.toLowerCase().includes(q) ||

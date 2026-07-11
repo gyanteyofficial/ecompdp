@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { CartService } from '../../services/cart.service';
 import { OrderService } from '../../services/order.service';
 import { ProductService } from '../../services/product.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-payment',
@@ -15,6 +16,7 @@ export class Payment implements OnInit {
   cart = inject(CartService);
   order = inject(OrderService);
   products = inject(ProductService);
+  auth = inject(AuthService);
   router = inject(Router);
   fb = inject(FormBuilder);
 
@@ -66,7 +68,7 @@ export class Payment implements OnInit {
     const tax = this.cart.tax();
 
     setTimeout(() => {
-      const placed = this.order.placeOrder(items, subtotal, tax);
+      const placed = this.order.placeOrder(items, subtotal, tax, this.auth.currentUser()?.id);
       this.processing.set(false);
       if (!placed) {
         this.router.navigate(['/cart']);

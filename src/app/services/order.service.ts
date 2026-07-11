@@ -92,13 +92,14 @@ export class OrderService {
     this._pendingShipping.set(info);
   }
 
-  placeOrder(items: CartItem[], subtotal: number, tax: number): Order | null {
+  placeOrder(items: CartItem[], subtotal: number, tax: number, userId?: number): Order | null {
     const shipping = this._pendingShipping();
     if (!shipping || items.length === 0) {
       return null;
     }
     const order: Order = {
       id: 'ORD-' + Date.now().toString(36).toUpperCase(),
+      userId,
       items,
       shipping,
       subtotal,
@@ -110,6 +111,11 @@ export class OrderService {
     this._orders.update(list => [order, ...list]);
     this._pendingShipping.set(null);
     return order;
+  }
+
+  /** Returns only the orders belonging to a specific user (for customer view). */
+  getMyOrders(userId: number): Order[] {
+    return this._orders().filter(o => o.userId === userId);
   }
 
   getLatestOrder(): Order | null {

@@ -45,14 +45,17 @@ export const routes: Routes = [
   },
   {
     path: 'users',
+    canActivate: [roleGuard(['admin'])],
     loadComponent: () => import('./components/user-management/user-management').then(m => m.UserManagement)
   },
   {
     path: 'customers',
+    canActivate: [roleGuard(['admin'])],
     loadComponent: () => import('./components/customer-management/customer-management').then(m => m.CustomerManagement)
   },
   {
     path: 'orders',
+    canActivate: [authGuard],
     loadComponent: () => import('./components/order-management/order-management').then(m => m.OrderManagement)
   },
   { path: '**', redirectTo: '' }
